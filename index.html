@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ti ❤️</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    overflow:hidden;
+    font-family: Arial, sans-serif;
+}
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:1;
+}
+
+/* BOTÓN INICIO */
+#start-screen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    z-index:10;
+}
+#start-screen button{
+    padding:15px 30px;
+    font-size:1.5rem;
+    border:none;
+    border-radius:30px;
+    background:red;
+    color:white;
+}
+
+/* INTRO */
+#intro-matrix{
+    position:fixed;
+    inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:9;
+}
+
+/* ÁRBOL */
+.tree-wrapper{ position:relative; font-size:120px; }
+.tree{ filter:drop-shadow(0 0 20px green); }
+.star{
+    position:absolute;
+    top:-40px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:40px;
+    color:gold;
+}
+
+/* TEXTO INTRO */
+.intro-text{
+    color:red;
+    font-size:3.5rem;
+    font-weight:bold;
+    text-align:center;
+    margin-top:20px;
+}
+
+/* FOTOS */
+#photo-container{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    z-index:8;
+}
+#photo-container img{
+    max-width:70%;
+    max-height:60%;
+    border-radius:20px;
+    opacity:0;
+    transition:opacity 2s;
+}
+#photo-text{
+    color:white;
+    font-size:1.8rem;
+    margin-top:20px;
+    min-height:60px;
+    text-align:center;
+}
+
+/* CARTA */
+#letter{
+    position:fixed;
+    inset:0;
+    display:none;
+    padding:40px;
+    background:rgba(0,0,0,0.55); /* TRANSPARENTE */
+    backdrop-filter: blur(2px);
+    color:white;
+    font-size:1.3rem;
+    line-height:1.7;
+    overflow-y:auto;
+    z-index:7;
+}
+#letter h1{
+    text-align:center;
+    color:pink;
+}
+
+/* VIDEO */
+#final-video{
+    display:none;
+    width:100%;
+    max-width:800px;
+    margin:40px auto;
+    border-radius:20px;
+    box-shadow:0 0 30px pink;
+}
+
+/* PÉTALOS */
+.petal{
+    position:fixed;
+    font-size:24px;
+    animation:fall 8s linear infinite;
+    z-index:6;
+}
+@keyframes fall{
+    from{ transform:translateY(-10vh) rotate(0deg); opacity:1;}
+    to{ transform:translateY(110vh) rotate(360deg); opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="start-screen">
+    <h1>💖 Para Ti 💖</h1>
+    <button onclick="start()">Tocar para comenzar</button>
+</div>
+
+<audio id="music" src="cancion.mp3" loop></audio>
+<audio id="letter-music" src="carta.mp3" loop></audio>
+
+<canvas id="canvas"></canvas>
+
+<!-- INTRO -->
+<div id="intro-matrix">
+    <div class="tree-wrapper">
+        <div class="star">⭐</div>
+        <div class="tree">🎄</div>
+    </div>
+    <div class="intro-text">FELIZ NAVIDAD<br>MY CHAPARRITA</div>
+</div>
+
+<!-- FOTOS -->
+<div id="photo-container">
+    <img id="photo">
+    <div id="photo-text"></div>
+</div>
+
+<!-- CARTA -->
+<div id="letter">
+    <h1>Para ti ❤️</h1>
+    <div id="letter-text"></div>
+
+    <video id="final-video" controls>
+        <source src="video.mp4" type="video/mp4">
+    </video>
+</div>
+
+<script>
+// INICIO
+function start(){
+    document.getElementById("start-screen").style.display="none";
+    document.getElementById("music").play();
+    matrix();
+    document.getElementById("intro-matrix").style.display="flex";
+    setTimeout(()=>{
+        document.getElementById("intro-matrix").style.display="none";
+        showSlides();
+    },8000);
+}
+
+// MATRIX (SIEMPRE ACTIVO)
+function matrix(){
+    const c=document.getElementById("canvas");
+    const ctx=c.getContext("2d");
+    c.width=innerWidth;
+    c.height=innerHeight;
+    const size=16;
+    const cols=Math.floor(c.width/size);
+    const drops=Array(cols).fill(1);
+
+    setInterval(()=>{
+        ctx.fillStyle="rgba(0,0,0,0.05)";
+        ctx.fillRect(0,0,c.width,c.height);
+        ctx.fillStyle="#00ff41";
+        ctx.font=size+"px monospace";
+        for(let i=0;i<drops.length;i++){
+            ctx.fillText(Math.random()>0.5?"0":"1",i*size,drops[i]*size);
+            if(drops[i]*size>c.height && Math.random()>0.975){
+                drops[i]=0;
+            }
+            drops[i]++;
+        }
+    },33);
+}
+
+// SLIDES
+const slides=[
+ {img:"foto1.jpeg",text:"Eres lo mejor que me a pasado"},
+ {img:"foto2.jpeg",text:"Mi corazon es tuyo my hermosa chaparrita "},
+ {img:"foto3.jpeg",text:"A tu lado todo es perfecto, todo es unico"},
+ {img:"foto4.jpeg",text:"Te amo hoy al igual que se que te amare todos los dias"},
+ {img:"foto5.jpeg",text:"Cada recuerdo contigo es un tesoro"},
+ {img:"foto6.jpeg",text:"Gracias por ser mi felicidad  "}
+];
+
+let i=0;
+const photo=document.getElementById("photo");
+const textBox=document.getElementById("photo-text");
+
+function typeText(t,el,j=0,callback){
+    if(j===0) el.textContent="";
+    if(j<t.length){
+        el.textContent+=t[j];
+        setTimeout(()=>typeText(t,el,j+1,callback),50);
+    }else if(callback){
+        callback();
+    }
+}
+
+function showSlides(){
+    document.getElementById("photo-container").style.opacity="1";
+    if(i>=slides.length){
+        document.getElementById("photo-container").style.display="none";
+        showLetter();
+        return;
+    }
+    photo.src=slides[i].img;
+    photo.style.opacity="1";
+    typeText(slides[i].text,textBox);
+    setTimeout(()=>{
+        photo.style.opacity="0";
+        textBox.textContent="";
+        i++;
+        setTimeout(showSlides,2000);
+    },5000);
+}
+
+// TEXTO CARTA (TU MENSAJE)
+const letterText = `
+Desde el momento en que llegaste a formar parte de mi vida,
+todo empezó a tener más sentido.
+
+Tu sonrisa es mi lugar seguro,
+y tu voz, mi calma favorita.
+
+Gracias por existir,
+por ser tú,
+y por llenar mis días de amor.
+
+Por estar ahí siempre que lo necesito,
+por ser la persona que me ayuda a ser mejor,
+por tener todo lo que me gusta,
+y que lo mejor que me pudo haber pasado,
+fue el haberte conocido, el haberte encontrado,
+el poder coincidir contigo y estar hoy junto a ti.
+
+Con todo mi corazón TE AMO MI CHAPARRITA ❤️
+`;
+
+// CARTA
+function showLetter(){
+    document.getElementById("music").pause();
+    document.getElementById("letter-music").play();
+    document.getElementById("letter").style.display="block";
+    petals();
+    typeText(letterText,document.getElementById("letter-text"),0,showVideo);
+}
+
+// VIDEO FINAL
+function showVideo(){
+    document.getElementById("letter-music").pause();
+    const v=document.getElementById("final-video");
+    v.style.display="block";
+    v.play();
+}
+
+// PÉTALOS
+function petals(){
+    setInterval(()=>{
+        const p=document.createElement("div");
+        p.className="petal";
+        p.textContent="🌹";
+        p.style.left=Math.random()*100+"vw";
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(),8000);
+    },600);
+}
+</script>
+
+</body>
+</html>
